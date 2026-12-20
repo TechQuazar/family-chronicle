@@ -1,11 +1,13 @@
 // Local bud adapter
 
 import type { BudAdapter, ConnectionAdapter } from '@/adapters/types';
-import type { Bud, BudConnection, ApiResponse } from '@/types/models';
-import { getFromStorage, setToStorage, generateId } from './storage';
+import type { Bud, BudConnection, DiaryEntry, MessageToFuture, ApiResponse } from '@/types/models';
+import { getFromStorage, setToStorage, generateId, STORAGE_KEYS } from './storage';
 
-const BUDS_KEY = 'buds';
-const CONNECTIONS_KEY = 'connections';
+const BUDS_KEY = STORAGE_KEYS.BUDS;
+const CONNECTIONS_KEY = STORAGE_KEYS.CONNECTIONS;
+const MESSAGES_KEY = STORAGE_KEYS.MESSAGES;
+const DIARY_KEY = STORAGE_KEYS.DIARY_ENTRIES;
 
 export const localBudAdapter: BudAdapter = {
   async createBud(data): Promise<ApiResponse<Bud>> {
@@ -68,10 +70,42 @@ export const localBudAdapter: BudAdapter = {
     return { data: buds[index] };
   },
 
+  async updateBudPosition(id, x, y): Promise<ApiResponse<Bud>> {
+    const buds = getFromStorage<Bud[]>(BUDS_KEY) || [];
+    const index = buds.findIndex(b => b.id === id);
+
+    if (index === -1) {
+      return { error: { code: 'NOT_FOUND', message: 'Bud not found' } };
+    }
+
+    buds[index] = {
+      ...buds[index],
+      position: { x, y },
+      positionX: x,
+      positionY: y,
+      updatedAt: new Date(),
+    };
+
+    setToStorage(BUDS_KEY, buds);
+    return { data: buds[index] };
+  },
+
   async deleteBud(id): Promise<ApiResponse<void>> {
     const buds = getFromStorage<Bud[]>(BUDS_KEY) || [];
-    const filtered = buds.filter(b => b.id !== id);
-    setToStorage(BUDS_KEY, filtered);
+    setToStorage(BUDS_KEY, buds.filter(b => b.id !== id));
+
+    const connections = getFromStorage<BudConnection[]>(CONNECTIONS_KEY) || [];
+    setToStorage(
+      CONNECTIONS_KEY,
+      connections.filter(c => c.fromBudId !== id && c.toBudId !== id)
+    );
+
+    const messages = getFromStorage<MessageToFuture[]>(MESSAGES_KEY) || [];
+    setToStorage(MESSAGES_KEY, messages.filter(m => m.budId !== id));
+
+    const diaryEntries = getFromStorage<DiaryEntry[]>(DIARY_KEY) || [];
+    setToStorage(DIARY_KEY, diaryEntries.filter(e => e.budId !== id));
+
     return { data: undefined };
   },
 };
