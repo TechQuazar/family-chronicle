@@ -2,8 +2,20 @@
 
 const STORAGE_PREFIX = 'buds_';
 
+export const STORAGE_KEYS = {
+  USERS: 'buds_users',
+  SESSION: 'buds_session',
+  FAMILIES: 'buds_families',
+  FAMILY_MEMBERS: 'buds_family_members',
+  FAMILY_INVITES: 'buds_family_invites',
+  BUDS: 'buds_buds',
+  CONNECTIONS: 'buds_connections',
+  MESSAGES: 'buds_messages',
+  DIARY_ENTRIES: 'buds_diary_entries',
+} as const;
+
 export function getStorageKey(key: string): string {
-  return `${STORAGE_PREFIX}${key}`;
+  return key.startsWith(STORAGE_PREFIX) ? key : `${STORAGE_PREFIX}${key}`;
 }
 
 export function getFromStorage<T>(key: string): T | null {

@@ -9,6 +9,8 @@ export interface User {
   updatedAt: Date;
 }
 
+export type FamilyRole = 'owner' | 'editor' | 'viewer';
+
 export interface Family {
   id: string;
   name: string;
@@ -18,10 +20,33 @@ export interface Family {
   updatedAt: Date;
 }
 
+export interface FamilyMember {
+  id: string;
+  familyId: string;
+  userId: string;
+  role: FamilyRole;
+  joinedAt: Date;
+  userName?: string;
+  userEmail?: string;
+}
+
+export interface FamilyInvite {
+  id: string;
+  familyId: string;
+  email: string;
+  role: FamilyRole;
+  token: string;
+  invitedBy: string;
+  expiresAt: Date;
+  acceptedAt?: Date;
+  createdAt: Date;
+}
+
 export interface Bud {
   id: string;
   familyId: string;
   userId?: string; // Optional - bud may not have an account yet
+  linkedUserId?: string; // Forward-compatible alias for linked account user ID
   name: string;
   birthDate?: Date;
   deathDate?: Date;
@@ -29,6 +54,8 @@ export interface Bud {
   avatarUrl?: string;
   // Position will be computed by auto-layout, but stored for persistence
   position: { x: number; y: number };
+  positionX?: number;
+  positionY?: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -54,6 +81,9 @@ export interface MessageToFuture {
   authorId: string; // The user who wrote this
   content: string; // Will be encrypted in Phase 2
   isPublic: boolean;
+  unlockAt?: Date;
+  isEncrypted?: boolean;
+  encryptionMeta?: Record<string, unknown>;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -64,6 +94,8 @@ export interface DiaryEntry {
   content: string; // Will be encrypted in Phase 2
   date: Date;
   mood?: string;
+  isEncrypted?: boolean;
+  encryptionMeta?: Record<string, unknown>;
   createdAt: Date;
   updatedAt: Date;
 }

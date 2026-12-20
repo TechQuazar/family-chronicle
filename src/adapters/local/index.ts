@@ -4,6 +4,7 @@ import type { BackendAdapter, UserAdapter } from '@/adapters/types';
 import type { User, ApiResponse } from '@/types/models';
 import { localAuthAdapter } from './auth';
 import { localFamilyAdapter } from './family';
+import { localMembershipAdapter } from './members';
 import { localBudAdapter, localConnectionAdapter } from './bud';
 import { localMessageAdapter, localDiaryAdapter } from './messages';
 import { getFromStorage, setToStorage } from './storage';
@@ -52,6 +53,7 @@ export const localAdapter: BackendAdapter = {
   auth: localAuthAdapter,
   users: localUserAdapter,
   families: localFamilyAdapter,
+  members: localMembershipAdapter,
   buds: localBudAdapter,
   connections: localConnectionAdapter,
   messages: localMessageAdapter,

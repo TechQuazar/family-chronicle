@@ -3,6 +3,9 @@
 import type {
   User,
   Family,
+  FamilyRole,
+  FamilyMember,
+  FamilyInvite,
   Bud,
   BudConnection,
   MessageToFuture,
@@ -33,12 +36,27 @@ export interface FamilyAdapter {
   deleteFamily(id: string): Promise<ApiResponse<void>>;
 }
 
+export interface MembershipAdapter {
+  getFamilyMembers(familyId: string): Promise<ApiResponse<FamilyMember[]>>;
+  createInvite(data: {
+    familyId: string;
+    email: string;
+    role: FamilyRole;
+    invitedBy: string;
+    expiresAt?: Date;
+  }): Promise<ApiResponse<FamilyInvite>>;
+  getFamilyInvites(familyId: string): Promise<ApiResponse<FamilyInvite[]>>;
+  acceptInvite(token: string, userId: string): Promise<ApiResponse<FamilyMember>>;
+  removeFamilyMember(familyId: string, userId: string): Promise<ApiResponse<void>>;
+}
+
 export interface BudAdapter {
   createBud(data: Omit<Bud, 'id' | 'createdAt' | 'updatedAt'>): Promise<ApiResponse<Bud>>;
   getBud(id: string): Promise<ApiResponse<Bud>>;
   getBudsByFamily(familyId: string): Promise<ApiResponse<Bud[]>>;
   getBudByUserId(userId: string): Promise<ApiResponse<Bud | null>>;
   updateBud(id: string, data: Partial<Bud>): Promise<ApiResponse<Bud>>;
+  updateBudPosition(id: string, x: number, y: number): Promise<ApiResponse<Bud>>;
   deleteBud(id: string): Promise<ApiResponse<void>>;
 }
 
@@ -68,6 +86,7 @@ export interface BackendAdapter {
   auth: AuthAdapter;
   users: UserAdapter;
   families: FamilyAdapter;
+  members: MembershipAdapter;
   buds: BudAdapter;
   connections: ConnectionAdapter;
   messages: MessageAdapter;
@@ -75,4 +94,4 @@ export interface BackendAdapter {
 }
 
 // Adapter factory type
-export type AdapterType = 'local' | 'supabase' | 'aws';
+export type AdapterType = 'local' | 'supabase' | 'http' | 'aws' | 'azure';
